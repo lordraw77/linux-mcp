@@ -696,8 +696,10 @@ Executes an arbitrary shell command on the remote server.
 ```
 
 **Notes:**
-- When `use_sudo=true` and the user is not root, a PTY channel is opened and
-  `UXMCP_SERVER_N_SUDO_PASSWORD` (or `UXMCP_SERVER_N_PASSWORD`) is written to stdin.
+- When `use_sudo=true` and the user is not root, the command runs as `sudo sh -c '<command>'`;
+  `UXMCP_SERVER_N_SUDO_PASSWORD` (or `UXMCP_SERVER_N_PASSWORD`) is written to stdin only if sudo asks for it.
+- `timeout` is a hard wall-clock limit: on expiry the result has `timed_out: true` and `exit_code: 124`.
+- Each output stream is capped at 5 MB (`truncated: true` when exceeded).
 
 ---
 
@@ -1577,13 +1579,14 @@ Three authentication methods are supported, in priority order:
 
 When `use_sudo=true` is passed to a tool and the configured user is **not** `root`:
 
-1. A PTY channel is opened (required for sudo's password prompt).
-2. The command is wrapped as `sudo -S sh -c '<command>'`.
-3. `UXMCP_SERVER_N_SUDO_PASSWORD` (falling back to `UXMCP_SERVER_N_PASSWORD`) is written to
-   the channel's stdin followed by a newline.
+1. `sudo -n true` checks whether a password is needed (NOPASSWD rule or cached credentials).
+2. If not, the command runs as `sudo -n sh -c '<command>'`.
+3. Otherwise it runs as `sudo -S -p '' sh -c '<command>'` and `UXMCP_SERVER_N_SUDO_PASSWORD`
+   (falling back to `UXMCP_SERVER_N_PASSWORD`) is written to stdin followed by a newline.
 
-If neither password is set, sudo will block waiting for input and the command
-will time out.
+No PTY is used, so the password is never echoed into stdout and stderr stays separate.
+If a password is required but none is configured, the tool fails immediately with a clear error.
+Hosts whose sudoers contain `Defaults requiretty` are not supported.
 
 ---
 

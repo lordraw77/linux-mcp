@@ -19,7 +19,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY server.py ssh_manager.py ./
+COPY server.py ssh_manager.py tools.py ./
 
 ENV PYTHONUNBUFFERED=1
 

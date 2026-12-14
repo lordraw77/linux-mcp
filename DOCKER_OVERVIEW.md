@@ -16,7 +16,7 @@ Connect Claude Desktop, the Claude Code CLI, Cursor, Cline, or any Model Context
 | SSH library | `paramiko` |
 | Tools exposed | **48** |
 | Auth methods | SSH key, password, or SSH agent |
-| Sudo support | Yes — via PTY + `sudo -S` |
+| Sudo support | Yes — `sudo -S` with password on stdin (no PTY), only when required |
 | Multi-server | Yes — parallel broadcast included |
 
 System packages pre-installed: `openssh-client`, `openssl`, `iputils-ping`, `traceroute`, `git`.  
